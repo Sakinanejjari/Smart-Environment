@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" role="img" aria-label="Architecture IoT Smart Environment">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8Z" fill="#32645f"/></marker></defs>
+<rect width="1100" height="620" fill="#f5f8f7"/>
+<text x="48" y="49" font-family="Arial" font-weight="bold" font-size="27" fill="#173a38">Smart Environment — chaîne IoT locale</text>
+<rect x="35" y="85" width="1030" height="390" rx="16" fill="#fff" stroke="#9cb5ae" stroke-dasharray="8 5"/>
+<text x="58" y="112" font-family="Arial" font-size="14" font-weight="bold" fill="#526b65">RÉSEAU PRIVÉ DOCKER COMPOSE</text>
+<g font-family="Arial" text-anchor="middle">
+<g stroke="#a4c1b8" fill="#e9f4ef"><rect x="70" y="145" width="220" height="115" rx="12"/><rect x="440" y="145" width="220" height="115" rx="12"/><rect x="810" y="145" width="220" height="115" rx="12"/></g>
+<g fill="#183d39" font-weight="bold" font-size="19"><text x="180" y="180">Objets Python</text><text x="550" y="180">Passerelle Edge</text><text x="920" y="180">Plateforme Cloud</text></g>
+<g fill="#345b55" font-size="15"><text x="180" y="210">Salles A, B et C</text><text x="180" y="233">Capteurs + ventilation</text><text x="550" y="210">Node-RED</text><text x="550" y="233">Filtre, arrondi, relais</text><text x="920" y="210">Node-RED + Dashboard 2</text><text x="920" y="233">Règles, alertes, commandes</text></g>
+<rect x="360" y="325" width="380" height="100" rx="12" fill="#deedf5" stroke="#9bb6c7"/>
+<text x="550" y="360" font-weight="bold" font-size="21" fill="#24475d">Broker Mosquitto • MQTT QoS 1</text><text x="550" y="388" font-size="15" fill="#31576c">Comptes objet / edge / cloud + ACL</text>
+<g fill="none" stroke="#32645f" stroke-width="2.6" marker-start="url(#a)" marker-end="url(#a)"><path d="M180 265 V374 H351"/><path d="M550 266 V316"/><path d="M920 266 V374 H749"/></g>
+<text x="260" y="355" font-size="13" fill="#345b55">salles/+/...</text><text x="550" y="302" font-size="13" fill="#345b55" transform="translate(90 0)">relais</text><text x="825" y="355" font-size="13" fill="#345b55">fso/s5/+/...</text>
+<rect x="810" y="395" width="220" height="55" rx="9" fill="#f5ecd9" stroke="#c8b58d"/><text x="920" y="428" font-size="15" font-weight="bold" fill="#6b5727">SQLite • volume historique</text>
+<path d="M985 265 V388" fill="none" stroke="#886b3e" stroke-width="2" marker-end="url(#a)"/>
+<rect x="400" y="500" width="300" height="63" rx="10" fill="#e8eded" stroke="#a4b1b1"/><text x="550" y="524" font-size="17" font-weight="bold" fill="#183d39">Proxy Nginx • HTTP Basic</text><text x="550" y="545" font-size="13" fill="#345b55">Accès local 1880 / 1881</text>
+<path d="M700 530 H1060 V235 H1035 M400 530 H45 V125 H550 V138" fill="none" stroke="#32645f" stroke-dasharray="5 4" stroke-width="2" marker-end="url(#a)"/>
+<text x="550" y="599" font-weight="bold" font-size="18" fill="#173a38">Navigateur : Dashboard / Éditeurs Node-RED</text><path d="M550 580 V568" stroke="#32645f" stroke-width="2" marker-end="url(#a)"/>
+</g></svg>

@@ -1,0 +1,54 @@
+name: salles-s5-nodered
+services:
+  broker:
+    build: ./broker
+    volumes:
+      - messages:/mosquitto/data
+    environment:
+      OBJ: ${OBJ:?Configurer .env}
+      EDGE: ${EDGE:?Configurer .env}
+      CLOUD: ${CLOUD:?Configurer .env}
+    restart: unless-stopped
+  passerelle:
+    image: smart-environment-nodered:local
+    build: ./nodered
+    environment:
+      BROKER: broker
+      ROLE: edge
+      MQTT_PASSWORD: ${EDGE:?Configurer .env}
+      WEB: ${WEB:?Configurer .env}
+    tmpfs: ["/tmp:mode=1777"]
+    depends_on: [broker]
+    restart: unless-stopped
+  capteur:
+    build: ./objets
+    environment:
+      BROKER: broker
+      OBJ: ${OBJ:?Configurer .env}
+    depends_on: [broker]
+    restart: unless-stopped
+  plateforme:
+    image: smart-environment-nodered:local
+    build: ./nodered
+    environment:
+      BROKER: broker
+      ROLE: cloud
+      MQTT_PASSWORD: ${CLOUD:?Configurer .env}
+      WEB: ${WEB:?Configurer .env}
+      DB: /historique/salles.db
+    tmpfs: ["/tmp:mode=1777"]
+    volumes: ["historique:/historique"]
+    depends_on: [broker]
+    restart: unless-stopped
+  acces:
+    build: ./acces
+    environment:
+      WEB: ${WEB:?Configurer .env}
+    ports:
+      - "127.0.0.1:1880:1880"
+      - "127.0.0.1:1881:1881"
+    depends_on: [plateforme, passerelle]
+    restart: unless-stopped
+volumes:
+  messages:
+  historique:

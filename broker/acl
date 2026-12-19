@@ -1,0 +1,13 @@
+user objet
+topic write salles/+/telemetry
+topic read salles/+/commande
+
+user edge
+topic read salles/+/telemetry
+topic write salles/+/commande
+topic write fso/s5/+/telemetry
+topic read fso/s5/+/commande
+
+user cloud
+topic read fso/s5/+/telemetry
+topic write fso/s5/+/commande
