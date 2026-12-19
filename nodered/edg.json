@@ -1,0 +1,94 @@
+[
+  {
+    "id": "tp",
+    "type": "tab",
+    "label": "Passerelle des salles"
+  },
+  {
+    "id": "broker1",
+    "type": "mqtt-broker",
+    "name": "Mosquitto",
+    "broker": "${BROKER}",
+    "port": "1883",
+    "clientid": "s5-edge",
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoConnect": true
+  },
+  {
+    "id": "01",
+    "type": "mqtt in",
+    "name": "Mesures",
+    "z": "tp",
+    "x": 140,
+    "y": 100,
+    "wires": [["02"]],
+    "broker": "broker1",
+    "topic": "salles/+/telemetry",
+    "qos": "1",
+    "datatype": "utf8"
+  },
+  {
+    "id": "02",
+    "type": "function",
+    "name": "Filtrer et arrondir",
+    "z": "tp",
+    "x": 400,
+    "y": 100,
+    "wires": [["03"]],
+    "func": "// Filtrer les mesures avant de les transmettre au Cloud.\ntry {\n    const m = JSON.parse(msg.payload);\n    const id = m.device_id;\n    if (!['A', 'B', 'C'].includes(id) || msg.topic !== 'salles/' + id + '/telemetry')\n        throw Error('Identifiant ou topic incorrect');\n    const texte = m.horodatage;\n    if (typeof texte !== 'string') throw Error('Horodatage absent');\n    const utc = texte.replace(/Z$/, '+00:00');\n    const instant = Date.parse(utc);\n    if (!Number.isFinite(instant) || instant > Date.now() || new Date(instant).toISOString().replace('Z', '+00:00') !== utc)\n        throw Error('Horodatage UTC invalide');\n    m.horodatage = utc;\n    const entre = (v, min, max) => Number.isFinite(v) && v >= min && v <= max;\n    if (!entre(m.temperature, -10, 60) || !entre(m.humidite, 0, 100) || !entre(m.co2, 300, 5000) || !['ON', 'OFF'].includes(m.reported))\n        throw Error('Mesure invalide');\n    m.co2 = Math.round(m.co2);\n    msg.topic = 'fso/s5/' + id + '/telemetry';\n    msg.payload = JSON.stringify(m);\n    msg.retain = false;\n    return msg;\n} catch (e) {\n    node.warn('Mesure rejetée : ' + e.message);\n    return null;\n}",
+    "outputs": 1
+  },
+  {
+    "id": "03",
+    "type": "mqtt out",
+    "name": "Vers plateforme",
+    "z": "tp",
+    "x": 660,
+    "y": 100,
+    "wires": [],
+    "broker": "broker1",
+    "topic": "",
+    "qos": "1",
+    "retain": ""
+  },
+  {
+    "id": "11",
+    "type": "mqtt in",
+    "name": "Consignes",
+    "z": "tp",
+    "x": 140,
+    "y": 220,
+    "wires": [["12"]],
+    "broker": "broker1",
+    "topic": "fso/s5/+/commande",
+    "qos": "1",
+    "datatype": "utf8"
+  },
+  {
+    "id": "12",
+    "type": "function",
+    "name": "Relayer la consigne",
+    "z": "tp",
+    "x": 400,
+    "y": 220,
+    "wires": [["13"]],
+    "func": "// Relayer les commandes du Cloud vers le bon objet.\ntry {\n    const m = JSON.parse(msg.payload);\n    const id = m.device_id;\n    if (!['A', 'B', 'C'].includes(id) || msg.topic !== 'fso/s5/' + id + '/commande')\n        throw Error('Identifiant ou topic incorrect');\n    const texte = m.horodatage;\n    if (typeof texte !== 'string') throw Error('Horodatage absent');\n    const utc = texte.replace(/Z$/, '+00:00');\n    const instant = Date.parse(utc);\n    if (!Number.isFinite(instant) || instant > Date.now() || new Date(instant).toISOString().replace('Z', '+00:00') !== utc)\n        throw Error('Horodatage UTC invalide');\n    m.horodatage = utc;\n    if (!['ON', 'OFF', 'PIC'].includes(m.desired)) throw Error('Commande inconnue');\n    if (m.desired === 'PIC') {\n        if (msg.retain || Date.now() - instant > 16000) return null;\n        const co2 = m.co2_pic === undefined ? 1650 : m.co2_pic;\n        if (!Number.isInteger(co2) || co2 < 1650 || co2 > 5000)\n            throw Error('Pic invalide');\n    }\n    msg.topic = 'salles/' + id + '/commande';\n    msg.payload = JSON.stringify(m);\n    msg.retain = m.desired !== 'PIC';\n    return msg;\n} catch (e) {\n    node.warn('Commande rejetée : ' + e.message);\n    return null;\n}",
+    "outputs": 1
+  },
+  {
+    "id": "13",
+    "type": "mqtt out",
+    "name": "Vers salle",
+    "z": "tp",
+    "x": 660,
+    "y": 220,
+    "wires": [],
+    "broker": "broker1",
+    "topic": "",
+    "qos": "1",
+    "retain": ""
+  }
+]

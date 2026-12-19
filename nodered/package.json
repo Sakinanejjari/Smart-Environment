@@ -1,0 +1,9 @@
+{
+  "name": "smart-environment",
+  "private": true,
+  "dependencies": {
+    "node-red": "4.1.20",
+    "@flowfuse/node-red-dashboard": "1.41.0",
+    "bcryptjs": "3.0.3"
+  }
+}
